@@ -13,6 +13,8 @@
 
 ## RainNexus · Quick start
 
+**[Install from source](#quick-start)** · [Source ZIP](https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip)
+
 **Images** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
 **Video with audio** · MiniMax H3 (16:9) &nbsp; · &nbsp; **Speech** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **Text** · GLM 5.3 Flash
 
@@ -33,7 +35,7 @@ MOSS transcription, avatar lip sync, CosyVoice3, VoxCPM2 and OmniVoice also need
 </p>
 
 <p align="center">
-  <a href="https://openmontage.video/#download">Download Studio</a> &nbsp;·&nbsp;
+  <a href="https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip">RainNexus · Source ZIP</a> &nbsp;·&nbsp;
   <a href="#see-what-you-can-make-or-edit">Examples</a> &nbsp;·&nbsp;
   <a href="#quick-start">Self Setup</a> &nbsp;·&nbsp;
   <a href="#try-these-prompts">Prompts</a> &nbsp;·&nbsp;
@@ -68,7 +70,7 @@ MOSS transcription, avatar lip sync, CosyVoice3, VoxCPM2 and OmniVoice also need
 
 Turn your AI coding assistant into a full video production studio. Describe what you want in plain language — your agent handles research, scripting, asset generation, editing, and final composition.
 
-The easiest way to get started is with **[OpenMontage Studio](https://openmontage.video/)**, our desktop app. Prefer to set up the open-source project yourself? Follow the [Quick Start](#quick-start).
+Use this fork’s source build for RainNexus. The upstream Studio download is a separate distribution. **[Install from source](#quick-start)** · [Source ZIP](https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip)
 
 ## See what you can make or edit
 
@@ -203,10 +205,12 @@ And when a run is done, hit **▶ REPLAY RUN** — the whole production replays 
 ### Install & Run
 
 ```bash
-git clone https://github.com/calesthio/OpenMontage.git
+git clone --branch main --single-branch https://github.com/hell401/OpenMontage.git
 cd OpenMontage
 make setup
 ```
+
+After cloning, verify that `tools/rainnexus.py` exists. For updates, run `git pull --ff-only origin main` and repeat `make setup`.
 
 Open the project in your AI coding assistant and tell it what you want:
 

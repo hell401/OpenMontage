@@ -15,6 +15,8 @@
 
 ## RainNexus · Início rápido
 
+**[Instalar a partir do código-fonte](#início-rápido)** · [Código-fonte ZIP](https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip)
+
 **Imagens** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
 **Vídeo com áudio** · MiniMax H3 (16:9) &nbsp; · &nbsp; **Voz** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **Texto** · GLM 5.3 Flash
 
@@ -35,7 +37,7 @@ A transcrição com MOSS, a sincronização labial de avatares, CosyVoice3, VoxC
 </p>
 
 <p align="center">
-  <a href="https://openmontage.video/#download">Baixar Studio</a> &nbsp;·&nbsp;
+  <a href="https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip">RainNexus · Código-fonte ZIP</a> &nbsp;·&nbsp;
   <a href="#veja-o-que-você-pode-criar-ou-editar">Exemplos</a> &nbsp;·&nbsp;
   <a href="#início-rápido">Instalação manual</a> &nbsp;·&nbsp;
   <a href="#experimente-estes-prompts">Prompts</a> &nbsp;·&nbsp;
@@ -70,7 +72,7 @@ A transcrição com MOSS, a sincronização labial de avatares, CosyVoice3, VoxC
 
 Transforme seu assistente de código com IA em um estúdio completo de produção de vídeo. Descreva o que você quer em linguagem comum — seu agente cuida da pesquisa, do roteiro, da geração de assets, da edição e da composição final.
 
-A maneira mais fácil de começar é com o **[OpenMontage Studio](https://openmontage.video/)**, nosso aplicativo para computador. Se preferir configurar o projeto de código aberto por conta própria, siga o [guia de início rápido](#início-rápido).
+Para usar o RainNexus, compile este fork. O aplicativo Studio original é distribuído separadamente. **[Instalar a partir do código-fonte](#início-rápido)** · [Código-fonte ZIP](https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip)
 
 ## Veja o que você pode criar ou editar
 
@@ -205,10 +207,12 @@ E quando uma execução termina, aperte **▶ REPLAY RUN** — a produção inte
 ### Instalar E Executar
 
 ```bash
-git clone https://github.com/calesthio/OpenMontage.git
+git clone --branch main --single-branch https://github.com/hell401/OpenMontage.git
 cd OpenMontage
 make setup
 ```
+
+Confira se `tools/rainnexus.py` existe. Para atualizar, execute `git pull --ff-only origin main` e repita `make setup`.
 
 Abra o projeto no seu assistente de código com IA e diga o que você quer:
 

@@ -13,6 +13,8 @@
 
 ## RainNexus · 快速开始
 
+**[从源码安装](#快速开始)** · [源码 ZIP](https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip)
+
 **图像** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
 **有声视频** · MiniMax H3 (16:9) &nbsp; · &nbsp; **配音** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **文本** · GLM 5.3 Flash
 
@@ -29,7 +31,7 @@ MOSS 说话人转写、数字人口型同步、CosyVoice3、VoxCPM2 和 OmniVoic
 <p align="center"><strong>首个开源的，代理化（agentic）的视频制作系统</strong></p>
 
 <p align="center">
-  <a href="https://openmontage.video/#download">下载 Studio</a> &nbsp;·&nbsp;
+  <a href="https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip">RainNexus · 源码 ZIP</a> &nbsp;·&nbsp;
   <a href="#看看你可以创作或剪辑哪些视频">示例</a> &nbsp;·&nbsp;
   <a href="#快速开始">自行安装</a> &nbsp;·&nbsp;
   <a href="#尝试这些提示词">提示词</a> &nbsp;·&nbsp;
@@ -59,7 +61,7 @@ MOSS 说话人转写、数字人口型同步、CosyVoice3、VoxCPM2 和 OmniVoic
 
 将您的 AI 编程助手变成一个完整的视频制作工作室。用通俗的语言描述您的需求——您的智能体会自动处理研究、脚本编写、资产生成、剪辑以及最终合成。
 
-最简单的入门方式是使用我们的桌面应用 **[OpenMontage Studio](https://openmontage.video/)**。如果您想自行配置开源项目，请参阅[快速开始](#快速开始)。
+请从本 Fork 的源码安装 RainNexus 版。上游 Studio 桌面安装包单独发布。 **[从源码安装](#快速开始)** · [源码 ZIP](https://github.com/hell401/OpenMontage/archive/refs/heads/main.zip)
 
 ## 看看你可以创作或剪辑哪些视频
 
@@ -164,10 +166,12 @@ OpenMontage 可以从 **YouTube 视频、Short、Reel、TikTok 或本地片段**
 ### 安装与运行
 
 ```bash
-git clone https://github.com/calesthio/OpenMontage.git
+git clone --branch main --single-branch https://github.com/hell401/OpenMontage.git
 cd OpenMontage
 make setup
 ```
+
+克隆后确认存在 `tools/rainnexus.py`。更新时在仓库目录运行 `git pull --ff-only origin main`，再执行 `make setup`。
 
 在您的 AI 编程助手中打开该项目，然后告诉它您的需求：
 
