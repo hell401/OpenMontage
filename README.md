@@ -11,6 +11,21 @@
 
 <h1 align="center">OpenMontage</h1>
 
+## RainNexus · Quick start
+
+**Images** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
+**Video with audio** · MiniMax H3 (16:9) &nbsp; · &nbsp; **Speech** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **Text** · GLM 5.3 Flash
+
+1. Run this fork’s `main`. Set `RAINNEXUS_MODEL_API_KEY` to your [Model API key](https://nexus.raindroprule.com/console/llm-key) before starting the agent.
+2. Ask the agent to use `rainnexus_image` to create one 1K storyboard image at `shots/01.png` in your project. Use `rainnexus_h3` to animate it or `rainnexus_tts` for narration.
+3. Use `rainnexus_text` for writing. Select `rainnexus_seedance` explicitly for Seedance.
+
+MOSS transcription, avatar lip sync, CosyVoice3, VoxCPM2 and OmniVoice also need `RAINNEXUS_APP_KEY` + `RAINNEXUS_APP_SECRET`.
+
+[Setup and limits](.agents/skills/rainnexus/SKILL.md) · [API docs](https://nexus.raindroprule.com/documents) · Generation uses paid credits.
+
+---
+
 <p align="center"><strong>The first open-source, agentic video production system.</strong></p>
 
 <p align="center">

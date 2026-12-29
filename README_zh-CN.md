@@ -11,6 +11,21 @@
 
 <h1 align="center">OpenMontage</h1>
 
+## RainNexus · 快速开始
+
+**图像** · Qwen Image 2.1 / MiniMax H3 Image / MOSS Image<br>
+**有声视频** · MiniMax H3 (16:9) &nbsp; · &nbsp; **配音** · IndexTTS-2.5 (WAV) &nbsp; · &nbsp; **文本** · GLM 5.3 Flash
+
+1. 使用本 Fork 的 `main`。将 [模型 API Key](https://nexus.raindroprule.com/console/llm-key) 保存为环境变量 `RAINNEXUS_MODEL_API_KEY`，再启动 Agent。
+2. 先对 Agent 说「用 `rainnexus_image` 生成一张 1K 雨夜街景分镜图，保存到项目内的 `shots/01.png`」。用 `rainnexus_h3` 让画面动起来，用 `rainnexus_tts` 配音。
+3. 写剧本选 `rainnexus_text`。使用 Seedance 时需显式选择 `rainnexus_seedance`。
+
+MOSS 说话人转写、数字人口型同步、CosyVoice3、VoxCPM2 和 OmniVoice 还需配置 `RAINNEXUS_APP_KEY` + `RAINNEXUS_APP_SECRET`。
+
+[配置与限制](.agents/skills/rainnexus/SKILL.md) · [接口文档](https://nexus.raindroprule.com/documents) · 生成会消耗账户额度。
+
+---
+
 <p align="center"><strong>首个开源的，代理化（agentic）的视频制作系统</strong></p>
 
 <p align="center">
