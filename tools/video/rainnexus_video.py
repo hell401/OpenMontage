@@ -1,11 +1,87 @@
-"""Independent RainNexus task protocols for MiniMax H3."""
+"""Independent RainNexus task protocols for Seedance and MiniMax H3."""
 
 import hashlib
 import json
+import os
 from typing import ClassVar
 
 from tools.base_tool import ToolTier
 from tools.rainnexus import RainNexusTool, schema, upload
+from tools.video.seedance_ark import SeedanceArkVideo
+
+
+class RainNexusSeedance(RainNexusTool):
+    name = "rainnexus_seedance"
+    capability = "video_generation"
+    tier = ToolTier.GENERATE
+    model_auth = True
+    requires_explicit_selection = True
+    capabilities: ClassVar[list] = [
+        "text_to_video",
+        "image_to_video",
+        "reference_to_video",
+    ]
+    supports: ClassVar[dict] = {
+        "first_last_frame": True,
+        "reference_images": True,
+        "reference_video": True,
+        "native_audio": True,
+    }
+    input_schema = schema(
+        {
+            key: value
+            for key, value in SeedanceArkVideo.input_schema["properties"].items()
+            if key
+            in {
+                "prompt",
+                "operation",
+                "model_variant",
+                "model",
+                "duration",
+                "aspect_ratio",
+                "resolution",
+                "seed",
+                "camera_fixed",
+                "generate_audio",
+                "watermark",
+                "return_last_frame",
+                "callback_url",
+                "reference_image_path",
+                "reference_image_url",
+                "reference_image_paths",
+                "reference_image_urls",
+                "end_image_path",
+                "end_image_url",
+                "reference_video_url",
+                "reference_video_urls",
+                "reference_video_durations",
+                "reference_audio_url",
+                "reference_audio_urls",
+                "reference_audio_path",
+                "reference_audio_paths",
+                "reference_audio_durations",
+            }
+        }
+    )
+
+    def run(self, inputs, client):
+        def submit():
+            # Reuse the existing local media validator, never Ark auth/pricing/transport.
+            model = (
+                inputs.get("model")
+                or os.getenv("RAINNEXUS_SEEDANCE_MODEL")
+                or SeedanceArkVideo.MODEL_IDS[inputs.get("model_variant", "standard")]
+            )
+            if model not in SeedanceArkVideo.MODEL_IDS.values():
+                raise ValueError("Use a documented RainNexus Seedance model ID")
+            payload = SeedanceArkVideo()._build_payload({**inputs, "model": model})
+            if "omni_reference_task_type" in payload:
+                raise ValueError("RainNexus does not document video editing/extension")
+            return client.request(
+                "/api/v3/contents/generations/tasks", model=True, json=payload
+            )["id"]
+
+        return client.job("seedance", inputs, submit)
 
 
 class RainNexusH3(RainNexusTool):

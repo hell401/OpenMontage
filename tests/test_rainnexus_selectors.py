@@ -4,9 +4,11 @@ from unittest.mock import patch
 
 import pytest
 
+from tools.audio.rainnexus_tts import RainNexusTTS
+from tools.audio.tts_selector import TTSSelector
 from tools.graphics.image_selector import ImageSelector
 from tools.graphics.rainnexus_image import RainNexusImage
-from tools.video.rainnexus_video import RainNexusH3
+from tools.video.rainnexus_video import RainNexusH3, RainNexusSeedance
 from tools.video.video_selector import VideoSelector
 
 
@@ -27,6 +29,26 @@ def route(selector, tool, **inputs):
         )
         assert result.success, result.error
         return run.call_args.args[0]
+
+
+def test_speech_controls():
+    assert route(
+        TTSSelector(),
+        RainNexusTTS(),
+        text="Hello",
+        voice_id="xiaohe",
+        operation="generate",
+        output_format="wav",
+        speaking_rate=1.25,
+        model="IndexTTS-2.5",
+    ) == {
+        "text": "Hello",
+        "voice": "xiaohe",
+        "speed": 1.25,
+        "service": "indextts",
+        "format": "wav",
+        "output_path": "out",
+    }
 
 
 def test_local_image_controls():
@@ -67,9 +89,21 @@ def test_h3_first_and_last_frames():
     }
 
 
+def test_seedance_requires_explicit_selection():
+    selector = VideoSelector()
+    seedance = RainNexusSeedance()
+    assert not selector._filter_candidates(
+        {"preferred_provider": "rainnexus"}, [seedance]
+    )
+    assert selector._filter_candidates(
+        {"preferred_tool": seedance.name}, [seedance]
+    ) == [seedance]
+
+
 @pytest.mark.parametrize(
     "tool,inputs",
     [
+        (RainNexusTTS(), {"voice": "one", "voice_id": "two"}),
         (RainNexusImage(), {"n": 2}),
         (RainNexusH3(), {"aspect_ratio": "9:16"}),
     ],

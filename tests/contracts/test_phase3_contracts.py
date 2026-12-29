@@ -716,6 +716,7 @@ class TestCapabilityMetadata:
             "doubao",
             "elevenlabs",
             "fish_audio",
+            "rainnexus",
             "fal.ai",
             "gemini",
             "google_tts",

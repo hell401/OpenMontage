@@ -257,6 +257,8 @@ class TTSSelector(BaseTool):
     @staticmethod
     def _adapt_inputs(tool: BaseTool, inputs: dict[str, Any]) -> dict[str, Any]:
         """Translate capability-level controls to provider-native inputs."""
+        if callable(getattr(type(tool), "adapt_selector_inputs", None)):
+            return tool.adapt_selector_inputs(inputs)
         adapted = dict(inputs)
         props = tool.input_schema.get("properties", {})
         if inputs.get("model") and "model_id" in props and "model" not in props:
