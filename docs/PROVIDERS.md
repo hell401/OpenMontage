@@ -6,7 +6,8 @@ Everything you need to know about every provider in OpenMontage — setup instru
 
 Set `RAINNEXUS_MODEL_API_KEY` in the local environment. Choose
 `preferred_tool=rainnexus_image` for local references or `preferred_tool=rainnexus_h3`
-for landscape video. The account tariff
+for landscape video. Use `rainnexus_tts` with `voice_id=xiaohe` and WAV for IndexTTS-2.5.
+Seedance requires explicit tool selection in the video selector. The account tariff
 determines charges. Stop on insufficient balance and keep recovery sidecars.
 See the [tool and credential matrix](../.agents/skills/rainnexus/SKILL.md)
 and [API documentation](https://nexus.raindroprule.com/documents).

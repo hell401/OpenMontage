@@ -5,14 +5,18 @@ import json
 import os
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from tools.analysis.rainnexus_transcriber import RainNexusTranscriber
+from tools.audio.rainnexus_tts import RainNexusTTS
+from tools.avatar.rainnexus_avatar import RainNexusAvatar
 from tools.graphics.rainnexus_image import RainNexusImage
 from tools.provider_pricing import PriceQuoteRequired
 from tools.rainnexus import Client, RainNexusError
 from tools.tool_registry import ToolRegistry
-from tools.video.rainnexus_video import RainNexusH3
+from tools.video.rainnexus_video import RainNexusH3, RainNexusSeedance
 
 
 class RainNexusTests(unittest.TestCase):
@@ -149,6 +153,23 @@ class RainNexusTests(unittest.TestCase):
         self.assertFalse(result.success)
         send.assert_not_called()
 
+    def test_seedance_uses_rainnexus_model_not_ark_environment(self):
+        client = Mock()
+        client.job.side_effect = lambda service, inputs, submit: submit()
+        client.request.return_value = {"id": "task"}
+        with patch.dict("os.environ", {"ARK_SEEDANCE_MODEL": "wrong-ark-endpoint"}):
+            RainNexusSeedance().run(
+                {
+                    "prompt": "blue sphere",
+                    "model_variant": "fast",
+                    "output_path": "out.mp4",
+                },
+                client,
+            )
+        payload = client.request.call_args.kwargs["json"]
+        self.assertEqual(payload["model"], "doubao-seedance-2-0-fast-260128")
+        self.assertTrue(client.request.call_args.kwargs["model"])
+
     def test_h3_fields_and_idempotency(self):
         image = self.root / "reference.png"
         image.write_bytes(b"local image bytes")
@@ -199,15 +220,136 @@ class RainNexusTests(unittest.TestCase):
         client.request.return_value = {"id": "ok"}
         RainNexusH3().run({"prompt": "sunrise", "duration": 12}, client)
         self.assertEqual(client.request.call_args.kwargs["json"]["duration"], 12)
+        client.request.return_value = b"audio"
+        RainNexusTTS().run(
+            {"text": "hello", "output_path": str(self.root / "speech.wav")}, client
+        )
+        self.assertEqual(
+            client.request.call_args.kwargs["json"]["model"], "IndexTTS-2.5"
+        )
+
+    def test_voice_pcm_rates_and_registered_field_names(self):
+        reference = self.root / "ref.wav"
+        with wave.open(str(reference), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(24000)
+            w.writeframes(b"\0\0" * 24)
+        for service, rate in [("cosyvoice3", 24000), ("voxcpm2", 48000)]:
+            client = Mock()
+            client.request.return_value = b"\0\0" * 48
+            target = self.root / (service + ".wav")
+            RainNexusTTS().run(
+                {
+                    "text": "hello",
+                    "service": service,
+                    "reference_audio_path": str(reference),
+                    "output_path": str(target),
+                },
+                client,
+            )
+            with wave.open(str(target), "rb") as w:
+                self.assertEqual(w.getframerate(), rate)
+        client = Mock()
+        client.request.return_value = reference.read_bytes()
+        RainNexusTTS().run(
+            {
+                "text": "hello",
+                "service": "omnivoice",
+                "voice": "voice-id",
+                "instruction": "calm",
+                "output_path": str(self.root / "omni.wav"),
+            },
+            client,
+        )
+        self.assertEqual(
+            client.request.call_args.kwargs["json"]["instructions"], "calm"
+        )
+        self.assertNotIn("instruction", client.request.call_args.kwargs["json"])
+
+    def test_transcriber_never_invents_word_timestamps(self):
+        audio = self.root / "a.wav"
+        audio.write_bytes(b"wav")
+        client = Mock()
+        client.request.return_value = {
+            "text": "hello",
+            "segments": [{"start": 0, "end": 1, "speaker": "S0", "text": "hello"}],
+        }
+        result = RainNexusTranscriber().run(
+            {"input_path": str(audio), "output_path": str(self.root / "text.json")},
+            client,
+        )
+        self.assertEqual(result["timestamp_granularity"], "segment")
+        self.assertNotIn("words", result)
+        self.assertEqual(
+            client.request.call_args.kwargs["data"]["response_format"], "diarized_json"
+        )
+
+    def test_avatar_redirect_drops_credentials(self):
+        response = Mock(
+            status_code=302, headers={"Location": "https://cdn.example/result"}
+        )
+        with (
+            patch("tools.rainnexus.requests.get", return_value=response),
+            patch("tools.rainnexus.download") as download,
+        ):
+            Client().avatar_download(
+                "/api/digital-human/tasks/task/video", self.root / "video.mp4"
+            )
+        download.assert_called_once_with(
+            "https://cdn.example/result", self.root / "video.mp4"
+        )
+        self.assertEqual(
+            RainNexusAvatar.input_schema["properties"]["sface"]["type"], "string"
+        )
+
+    def test_avatar_resumes_through_authenticated_download(self):
+        client = Client()
+        output = self.root / "avatar.mp4"
+        with (
+            patch.object(
+                client,
+                "request",
+                return_value={
+                    "status": "completed",
+                    "video_url": "https://nexus.example/api/protected/video",
+                },
+            ) as request,
+            patch.object(
+                client,
+                "avatar_download",
+                side_effect=lambda path, target: target.write_bytes(b"archived-video"),
+            ) as download,
+        ):
+            result = RainNexusAvatar().run(
+                {"task_id": "saved-task", "output_path": str(output)}, client
+            )
+        request.assert_called_once_with(
+            "/api/digital-human/tasks/saved-task", model=False
+        )
+        download.assert_called_once_with(
+            "/api/digital-human/tasks/saved-task/video", output
+        )
+        self.assertEqual(result["task_id"], "saved-task")
+        with patch.object(client, "request") as request:
+            recovered = RainNexusAvatar().run(
+                {"task_id": "saved-task", "output_path": str(output)}, client
+            )
+        request.assert_not_called()
+        self.assertEqual(recovered, result)
 
     def test_registry_discovers_concrete_tools_and_unknown_cost(self):
         registry = ToolRegistry()
         for module in [
             "graphics.rainnexus_image",
             "video.rainnexus_video",
+            "audio.rainnexus_tts",
+            "analysis.rainnexus_transcriber",
+            "analysis.rainnexus_text",
+            "avatar.rainnexus_avatar",
         ]:
             registry.register_module(importlib.import_module("tools." + module))
-        self.assertEqual(len(registry.get_by_provider("rainnexus")), 2)
+        self.assertEqual(len(registry.get_by_provider("rainnexus")), 7)
         for tool in registry.get_by_provider("rainnexus"):
             with self.assertRaises(PriceQuoteRequired):
                 tool.estimate_cost({})
