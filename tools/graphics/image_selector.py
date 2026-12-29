@@ -291,6 +291,11 @@ class ImageSelector(BaseTool):
 
         # Adapt input keys: stock tools use 'query' while generators use 'prompt'
         adapted = dict(inputs)
+        if callable(getattr(type(tool), "adapt_selector_inputs", None)):
+            try:
+                adapted = tool.adapt_selector_inputs(inputs)
+            except (ValueError, TypeError) as exc:
+                return ToolResult(success=False, error=str(exc))
         if hasattr(tool, "input_schema"):
             props = tool.input_schema.get("properties", {})
             if "query" in props and "query" not in adapted:

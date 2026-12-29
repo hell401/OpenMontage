@@ -2,6 +2,15 @@
 
 Everything you need to know about every provider in OpenMontage — setup instructions, pricing, free tiers, and what each unlocks.
 
+## RainNexus (optional)
+
+Set `RAINNEXUS_MODEL_API_KEY` in the local environment. Choose
+`preferred_tool=rainnexus_image` for local references or `preferred_tool=rainnexus_h3`
+for landscape video. The account tariff
+determines charges. Stop on insufficient balance and keep recovery sidecars.
+See the [tool and credential matrix](../.agents/skills/rainnexus/SKILL.md)
+and [API documentation](https://nexus.raindroprule.com/documents).
+
 ## October 2026 provider refresh
 
 See [implementation status and verified model map](provider-update-plan-2026-10-03.md)

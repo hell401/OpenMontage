@@ -420,6 +420,11 @@ class VideoSelector(BaseTool):
 
         # Adapt input keys: stock tools use 'query' while generators use 'prompt'
         adapted = dict(inputs)
+        if callable(getattr(type(tool), "adapt_selector_inputs", None)):
+            try:
+                adapted = tool.adapt_selector_inputs(inputs)
+            except (ValueError, TypeError) as exc:
+                return ToolResult(success=False, error=str(exc))
         if hasattr(tool, "input_schema"):
             required = tool.input_schema.get("properties", {})
             if "query" in required and "query" not in adapted:
@@ -600,6 +605,11 @@ class VideoSelector(BaseTool):
         from tools.provider_routing import filter_explicit_route
 
         candidates = filter_explicit_route(inputs, candidates)
+        candidates = [
+            tool for tool in candidates
+            if getattr(type(tool), "requires_explicit_selection", False) is not True
+            or inputs.get("preferred_tool") == tool.name
+        ]
         exact_model = inputs.get("model")
         if exact_model:
             model_matches = [
